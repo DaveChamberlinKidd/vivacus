@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS Abacus</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #2c3e50;
+    font-family: system-ui, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  h1 {
+    position: fixed;
+    top: 20px;
+    color: #ecf0f1;
+    font-weight: 300;
+    font-size: 1.2rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .abacus input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .abacus {
+    background: linear-gradient(145deg, #8B5E3C, #6B3A2A);
+    border-radius: 16px;
+    padding: 18px 22px;
+    box-shadow:
+      0 20px 60px rgba(0,0,0,0.5),
+      inset 0 2px 4px rgba(255,255,255,0.15),
+      inset 0 -2px 4px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: stretch;
+  }
+
+  .section {
+    display: flex;
+    gap: 6px;
+  }
+
+  .rod {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 52px;
+    height: 600px;
+    justify-content: flex-start;
+    padding: 6px 0;
+    gap: 2px;
+  }
+
+  .rod::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    margin-left: -2px;
+    background: linear-gradient(90deg, #5a4a3a, #8a7a6a, #5a4a3a);
+    border-radius: 2px;
+    z-index: 0;
+  }
+
+  .spacer {
+    flex-grow: 1;
+    order: 1;
+  }
+
+  .bead {
+    width: 44px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #ee0000 0%, #cc0000 40%, #aa0000 100%);
+    box-shadow:
+      0 3px 6px rgba(0,0,0,0.3),
+      inset 0 2px 4px rgba(255,255,255,0.3),
+      inset 0 -2px 4px rgba(0,0,0,0.2),
+      inset 4px 0 8px rgba(255,255,255,0.1),
+      inset -4px 0 8px rgba(0,0,0,0.1);
+    order: 0;
+  }
+
+  .bead.counted {
+    order: 2;
+  }
+
+  .bead:hover {
+    filter: brightness(1.1);
+  }
+
+  .bead:active {
+    filter: brightness(0.95);
+  }
+
+  .bead::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 6px;
+    margin: -3px 0 0 -4px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 50%;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 20px;
+    color: rgba(255,255,255,0.35);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>Abacus</h1>
+
+<div class="abacus" id="abacus">
+  <div class="section" id="section-main"></div>
+</div>
+
+<div class="hint">Tap beads to slide them down &middot; Tap again to slide back up</div>
+
+<script>
+  const BEADS_PER_ROD = 10
+  const ROD_COUNT = 7
+
+  const clearChildren = (el) => {
+    while (el.firstChild) el.removeChild(el.firstChild)
+  }
+
+  const updateRod = (rod) => {
+    const inputs = [...rod.querySelectorAll('input')]
+    const beads = [...rod.querySelectorAll('.bead')]
+    beads.forEach((bead, i) => bead.classList.toggle('counted', inputs[i].checked))
+  }
+
+  const buildRod = (rodIndex) => {
+    const rod = document.createElement('div')
+    rod.className = 'rod'
+
+    const spacer = document.createElement('div')
+    spacer.className = 'spacer'
+    rod.appendChild(spacer)
+
+    for (let i = 0; i < BEADS_PER_ROD; i++) {
+      const input = document.createElement('input')
+      input.type = 'checkbox'
+      input.id = `r${rodIndex}-b${i}`
+      rod.appendChild(input)
+
+      const bead = document.createElement('div')
+      bead.className = 'bead'
+      bead.addEventListener('click', () => {
+        input.checked = !input.checked
+        updateRod(rod)
+      })
+      rod.appendChild(bead)
+    }
+
+    return rod
+  }
+
+  const section = document.getElementById('section-main')
+  for (let i = 0; i < ROD_COUNT; i++) {
+    section.appendChild(buildRod(i))
+  }
+</script>
+</body>
+</html>

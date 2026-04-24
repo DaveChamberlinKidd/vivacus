@@ -1,3 +1,8 @@
 # Abacus
 
 A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build step or dependencies required — just open `index.html` in any modern browser.
+
+## Features
+
+- Touch and mouse controlled
+- Beads start at the top and slide down when counted
