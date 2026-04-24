@@ -233,6 +233,11 @@
     line-height: 18px;
   }
 
+  .panel-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
   .panel {
     display: flex;
     flex-direction: column;
@@ -260,6 +265,22 @@
     font-size: 0.6rem;
     color: rgba(255,255,255,0.4);
     letter-spacing: 0.03em;
+  }
+
+  .digits {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    padding-top: 6px;
+  }
+
+  .digit {
+    width: var(--label-w, 52px);
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    font-variant-numeric: tabular-nums;
   }
 
   .hint {
@@ -328,14 +349,20 @@
 
 <div class="page" id="page">
   <div class="abacus" id="abacus">
-    <div class="panel" id="panel-main">
-      <div class="section" id="section-main"></div>
-      <div class="labels" id="labels-main"></div>
+    <div class="panel-wrap">
+      <div class="panel" id="panel-main">
+        <div class="section" id="section-main"></div>
+        <div class="labels" id="labels-main"></div>
+      </div>
+      <div class="digits" id="digits-main"></div>
     </div>
     <div class="divider" id="divider"></div>
-    <div class="panel" id="panel-memory">
-      <div class="section" id="section-memory"></div>
-      <div class="labels" id="labels-memory"></div>
+    <div class="panel-wrap">
+      <div class="panel" id="panel-memory">
+        <div class="section" id="section-memory"></div>
+        <div class="labels" id="labels-memory"></div>
+      </div>
+      <div class="digits" id="digits-memory"></div>
     </div>
   </div>
 
@@ -370,6 +397,10 @@
         <option value="9">9</option>
         <option value="10" selected>10</option>
       </select>
+    </label>
+    <label class="setting">
+      <span class="setting-label">Show digits</span>
+      <input type="checkbox" id="opt-digits">
     </label>
     <label class="setting">
       <span class="setting-label">Squash beads</span>
@@ -444,6 +475,7 @@
     labelsTop:   document.getElementById('opt-units-pos').value === 'top',
     colourMode:  document.getElementById('opt-colour-mode').value,
     squash:      document.getElementById('opt-squash').checked,
+    showDigits:  document.getElementById('opt-digits').checked,
   })
 
   const setRootVars = (settings) => {
@@ -499,12 +531,16 @@
     const inputs = [...rod.querySelectorAll('input')]
     const beads = [...rod.querySelectorAll('.bead')]
     const total = inputs.length
+    const countedCount = inputs.filter(cb => cb.checked).length
     beads.forEach((bead, i) => {
       const counted = inputs[i].checked
       bead.classList.toggle('counted', counted)
       bead.setAttribute('aria-label', `Bead ${i + 1} of ${total}, ${counted ? 'counted' : 'uncounted'}`)
     })
     rod.classList.toggle('all-checked', inputs.every(cb => cb.checked))
+    // Update the digit display for this rod
+    const digitEl = rod.dataset.digitId ? document.getElementById(rod.dataset.digitId) : null
+    if (digitEl) digitEl.textContent = countedCount
   }
 
   const buildRod = (sectionId, rodIndex, shadeClass, settings) => {
@@ -628,7 +664,7 @@
     })
   }
 
-  const buildSection = (sectionEl, labelsEl, rodCount, sectionId, settings) => {
+  const buildSection = (sectionEl, labelsEl, digitsEl, rodCount, sectionId, settings) => {
     const sectionName = sectionId === 'a' ? 'Main' : 'Memory'
     sectionEl.setAttribute('role', 'group')
     sectionEl.setAttribute('aria-label', `${sectionName} section, ${rodCount} rods`)
@@ -636,13 +672,23 @@
     // Generate rods right-to-left (1s first) so tab order starts at the units column
     for (let i = 0; i < rodCount; i++) {
       const shade = shades[i % 3]
-      sectionEl.appendChild(buildRod(sectionId, i, shade, settings))
+      const rod = buildRod(sectionId, i, shade, settings)
+      const digitId = `digit-${sectionId}-${i}`
+      rod.dataset.digitId = digitId
+      sectionEl.appendChild(rod)
     }
     for (let i = 0; i < rodCount; i++) {
       const label = document.createElement('div')
       label.className = 'label'
       label.textContent = LABEL_NAMES[i] || ''
       labelsEl.appendChild(label)
+    }
+    for (let i = 0; i < rodCount; i++) {
+      const digit = document.createElement('div')
+      digit.className = 'digit'
+      digit.id = `digit-${sectionId}-${i}`
+      digit.textContent = '0'
+      digitsEl.appendChild(digit)
     }
   }
 
@@ -651,7 +697,7 @@
     const settings = getSettings()
     setRootVars(settings)
 
-    const ids = ['section-main', 'labels-main', 'section-memory', 'labels-memory']
+    const ids = ['section-main', 'labels-main', 'digits-main', 'section-memory', 'labels-memory', 'digits-memory']
     ids.forEach(id => clearChildren(document.getElementById(id)))
 
     const panelMain = document.getElementById('panel-main')
@@ -664,13 +710,16 @@
     // style.display = '' restores the CSS display:contents rule from the stylesheet
     document.getElementById('setting-memory-cols').style.display = settings.split ? '' : 'none'
 
+    document.getElementById('digits-main').style.display = settings.showDigits ? '' : 'none'
+    document.getElementById('digits-memory').style.display = settings.showDigits ? '' : 'none'
+
     const sectionMain = document.getElementById('section-main')
-    buildSection(sectionMain, document.getElementById('labels-main'), settings.mainCols, 'a', settings)
+    buildSection(sectionMain, document.getElementById('labels-main'), document.getElementById('digits-main'), settings.mainCols, 'a', settings)
     setupKeyboardNav(sectionMain)
 
     if (settings.split) {
       const sectionMemory = document.getElementById('section-memory')
-      buildSection(sectionMemory, document.getElementById('labels-memory'), settings.memoryCols, 'b', settings)
+      buildSection(sectionMemory, document.getElementById('labels-memory'), document.getElementById('digits-memory'), settings.memoryCols, 'b', settings)
       setupKeyboardNav(sectionMemory)
     }
 

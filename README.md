@@ -16,6 +16,7 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Configurable bead dimensions with proportional rod height
 - Responsive scaling to fit any viewport
 - Squash beads option for a flatter look with more gap between groups
+- Live digit display showing counted values per rod
 - Full keyboard accessibility with roving tabindex navigation
 - ARIA labels on beads, rods, and sections for screen reader support
 
@@ -31,6 +32,7 @@ Interactive controls below the abacus to customise without editing code:
 | Memory columns | 2-10 (visible when split is on) |
 | Units | Top / Bottom |
 | Beads per rod | 9 / 10 |
+| Show digits | On / Off |
 | Squash beads | On / Off |
 | Colour mode | Primary / Calm |
 
