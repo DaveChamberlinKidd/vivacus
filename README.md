@@ -10,3 +10,4 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Smooth FLIP animation on bead movement
 - Reset button appears when all beads on a rod are counted
 - Split layout with main and memory sections
+- Column labels showing place values (1s, 10s, 100s, etc.)

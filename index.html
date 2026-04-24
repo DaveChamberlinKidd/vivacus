@@ -139,6 +139,34 @@
     border-radius: 50%;
   }
 
+  .panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel.labels-top {
+    flex-direction: column-reverse;
+  }
+
+  .panel.labels-top .labels {
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+
+  .labels {
+    display: flex;
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .label {
+    width: 52px;
+    text-align: center;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.03em;
+  }
+
   .reset {
     position: absolute;
     bottom: 0;
@@ -187,9 +215,15 @@
 <h1>Abacus</h1>
 
 <div class="abacus" id="abacus">
-  <div class="section" id="section-main"></div>
+  <div class="panel labels-top" id="panel-main">
+    <div class="section" id="section-main"></div>
+    <div class="labels" id="labels-main"></div>
+  </div>
   <div class="divider" id="divider"></div>
-  <div class="section" id="section-memory"></div>
+  <div class="panel labels-top" id="panel-memory">
+    <div class="section" id="section-memory"></div>
+    <div class="labels" id="labels-memory"></div>
+  </div>
 </div>
 
 <div class="hint">Tap beads to slide them down &middot; Tap again to slide back up &middot; &#8593; resets a full rod</div>
@@ -198,6 +232,8 @@
   const BEADS_PER_ROD = 10
   const MAIN_RODS = 7
   const MEMORY_RODS = 5
+  const LABEL_NAMES = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
+                        '10B', '100B', '1T', '10T', '100T', '1Q']
 
   const clearChildren = (el) => {
     while (el.firstChild) el.removeChild(el.firstChild)
@@ -271,14 +307,20 @@
     return rod
   }
 
-  const buildSection = (sectionEl, rodCount, prefix) => {
+  const buildSection = (sectionEl, labelsEl, rodCount, prefix) => {
     for (let i = 0; i < rodCount; i++) {
       sectionEl.appendChild(buildRod(`${prefix}${i}`))
     }
+    for (let i = 0; i < rodCount; i++) {
+      const label = document.createElement('div')
+      label.className = 'label'
+      label.textContent = LABEL_NAMES[rodCount - 1 - i] || ''
+      labelsEl.appendChild(label)
+    }
   }
 
-  buildSection(document.getElementById('section-main'), MAIN_RODS, 'a')
-  buildSection(document.getElementById('section-memory'), MEMORY_RODS, 'b')
+  buildSection(document.getElementById('section-main'), document.getElementById('labels-main'), MAIN_RODS, 'a')
+  buildSection(document.getElementById('section-memory'), document.getElementById('labels-memory'), MEMORY_RODS, 'b')
 </script>
 </body>
 </html>
