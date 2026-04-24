@@ -17,6 +17,7 @@
     padding: 20px;
     background: #2c3e50;
     font-family: system-ui, sans-serif;
+    overflow: hidden;
     -webkit-user-select: none;
     user-select: none;
   }
@@ -31,8 +32,10 @@
 
   .page {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 28px;
+    gap: 20px;
+    transform-origin: top center;
   }
 
   /* Hide only abacus checkboxes, not settings ones */
@@ -80,7 +83,7 @@
     flex-direction: column;
     align-items: center;
     position: relative;
-    width: 52px;
+    width: var(--rod-w, 52px);
     height: var(--rod-height);
     justify-content: flex-start;
     padding: 6px 0;
@@ -200,6 +203,8 @@
     transform: translateX(-50%);
     width: 40px;
     height: 18px;
+    border: none;
+    padding: 0;
     border-radius: 10px;
     background: rgba(255,255,255,0.06);
     cursor: pointer;
@@ -248,7 +253,7 @@
   }
 
   .label {
-    width: 52px;
+    width: var(--label-w, 52px);
     text-align: center;
     font-size: 0.6rem;
     color: rgba(255,255,255,0.4);
@@ -263,30 +268,24 @@
 
   /* Settings panel */
   .settings {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 10px 12px;
-    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
     color: rgba(255,255,255,0.6);
     font-size: 0.75rem;
     letter-spacing: 0.02em;
   }
 
   .settings h2 {
-    grid-column: 1 / -1;
-    font-size: 0.7rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.35);
+    display: none;
   }
 
   .setting {
-    display: contents;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
-  }
-
-  .setting-label {
     white-space: nowrap;
   }
 
@@ -314,14 +313,10 @@
   }
 
   @media (max-width: 700px) {
-    .page { flex-direction: column; gap: 20px; }
-    .rod { width: 40px; }
     .abacus { padding: 14px 16px; }
     .divider { margin: -4px 10px; }
     .section { gap: 4px; }
     .labels { gap: 4px; }
-    .label { width: 40px; font-size: 0.5rem; }
-    .settings { gap: 8px 10px; }
   }
 </style>
 </head>
@@ -329,7 +324,7 @@
 
 <h1>Abacus</h1>
 
-<div class="page">
+<div class="page" id="page">
   <div class="abacus" id="abacus">
     <div class="panel" id="panel-main">
       <div class="section" id="section-main"></div>
@@ -444,14 +439,27 @@
     colourMode:  document.getElementById('opt-colour-mode').value,
   })
 
-  const setRootVars = (beadsPerRod) => {
-    const beadStack = beadsPerRod * BEAD_HEIGHT + (beadsPerRod - 1) * BEAD_GAP + ROD_PADDING
+  const setRootVars = (settings) => {
+    const beadStack = settings.beadsPerRod * BEAD_HEIGHT + (settings.beadsPerRod - 1) * BEAD_GAP + ROD_PADDING
     const rodHeight = Math.round(beadStack * ROD_SPACING)
     const r = document.documentElement.style
     r.setProperty('--bead-w', `${BEAD_WIDTH}px`)
     r.setProperty('--bead-h', `${BEAD_HEIGHT}px`)
     r.setProperty('--bead-gap', `${BEAD_GAP}px`)
     r.setProperty('--rod-height', `${rodHeight}px`)
+    r.setProperty('--rod-w', `${BEAD_WIDTH + 8}px`)
+    r.setProperty('--label-w', `${BEAD_WIDTH + 8}px`)
+  }
+
+  const fitToViewport = () => {
+    const page = document.getElementById('page')
+    // Reset scale to measure natural size
+    page.style.transform = ''
+    const rect = page.getBoundingClientRect()
+    const scaleW = window.innerWidth / rect.width
+    const scaleH = (window.innerHeight - 100) / rect.height // reserve space for h1 + hint
+    const scale = Math.min(1, scaleW, scaleH)
+    page.style.transform = scale < 1 ? `scale(${scale})` : ''
   }
 
   const getBandClass = (beadIndex, beadsPerRod, colourBands) => {
@@ -481,7 +489,12 @@
   const updateRod = (rod) => {
     const inputs = [...rod.querySelectorAll('input')]
     const beads = [...rod.querySelectorAll('.bead')]
-    beads.forEach((bead, i) => bead.classList.toggle('counted', inputs[i].checked))
+    const total = inputs.length
+    beads.forEach((bead, i) => {
+      const counted = inputs[i].checked
+      bead.classList.toggle('counted', counted)
+      bead.setAttribute('aria-label', `Bead ${i + 1} of ${total}, ${counted ? 'counted' : 'uncounted'}`)
+    })
     rod.classList.toggle('all-checked', inputs.every(cb => cb.checked))
   }
 
@@ -489,8 +502,12 @@
     const rod = document.createElement('div')
     rod.className = `rod ${shadeClass}`
 
-    const reset = document.createElement('div')
+    rod.setAttribute('role', 'group')
+    rod.setAttribute('aria-label', `Rod ${rodIndex + 1}`)
+
+    const reset = document.createElement('button')
     reset.className = 'reset'
+    reset.setAttribute('aria-label', 'Reset rod')
     reset.addEventListener('click', () => {
       const beads = [...rod.querySelectorAll('.bead')]
       animateBeads(beads, () => {
@@ -512,7 +529,11 @@
 
       const bead = document.createElement('div')
       bead.className = `bead ${getBandClass(i, settings.beadsPerRod, settings.colourBands)}`
-      bead.addEventListener('click', () => {
+      bead.setAttribute('role', 'button')
+      bead.setAttribute('tabindex', '0')
+      bead.setAttribute('aria-label', `Bead ${i + 1} of ${settings.beadsPerRod}, uncounted`)
+
+      const activateBead = () => {
         const inputs = [...rod.querySelectorAll('input')]
         const beads = [...rod.querySelectorAll('.bead')]
         const idx = inputs.indexOf(input)
@@ -524,6 +545,14 @@
           }
           updateRod(rod)
         })
+      }
+
+      bead.addEventListener('click', activateBead)
+      bead.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          activateBead()
+        }
       })
       rod.appendChild(bead)
     }
@@ -532,6 +561,9 @@
   }
 
   const buildSection = (sectionEl, labelsEl, rodCount, sectionId, settings) => {
+    const sectionName = sectionId === 'a' ? 'Main' : 'Memory'
+    sectionEl.setAttribute('role', 'group')
+    sectionEl.setAttribute('aria-label', `${sectionName} section, ${rodCount} rods`)
     const shades = SHADE_MODES[settings.colourMode]
     for (let i = 0; i < rodCount; i++) {
       const shade = shades[(rodCount - 1 - i) % 3]
@@ -548,7 +580,7 @@
   const rebuild = () => {
     updateColumnSelectors()
     const settings = getSettings()
-    setRootVars(settings.beadsPerRod)
+    setRootVars(settings)
 
     const ids = ['section-main', 'labels-main', 'section-memory', 'labels-memory']
     ids.forEach(id => clearChildren(document.getElementById(id)))
@@ -576,11 +608,15 @@
         settings.memoryCols, 'b', settings
       )
     }
+
+    fitToViewport()
   }
 
   // Initialise column selectors with defaults before wiring events
   populateSelect(document.getElementById('opt-main-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MAIN)
   populateSelect(document.getElementById('opt-memory-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MEMORY)
+
+  window.addEventListener('resize', fitToViewport)
 
   document.querySelectorAll('.settings input, .settings select').forEach(el =>
     el.addEventListener('change', rebuild)
