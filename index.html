@@ -56,9 +56,14 @@
       inset 0 2px 4px rgba(255,255,255,0.15),
       inset 0 -2px 4px rgba(0,0,0,0.3);
     display: flex;
-    align-items: stretch;
+    flex-direction: column;
     gap: 0;
     position: relative;
+  }
+
+  .abacus-inner {
+    display: flex;
+    align-items: stretch;
   }
 
   .section {
@@ -283,6 +288,72 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Annotation */
+  .annotation-toggle {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 3px;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.55rem;
+    padding: 1px 5px;
+    margin-top: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    align-self: flex-end;
+  }
+
+  .annotation-toggle:hover {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+  }
+
+  .annotation-toggle.active {
+    background: rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .annotation-area {
+    display: none;
+    min-height: 28px;
+    flex-grow: 1;
+  }
+
+  .annotation-area.visible {
+    display: block;
+  }
+
+  .annotation-cells {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    cursor: grab;
+    background: rgba(0,0,0,0.15);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 2px 0;
+  }
+
+  .annotation-cell {
+    width: var(--label-w, 52px);
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    font-variant-numeric: tabular-nums;
+    line-height: 24px;
+    min-height: 24px;
+  }
+
+
+  .annotation-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
   .hint {
     color: rgba(255,255,255,0.35);
     font-size: 0.8rem;
@@ -349,20 +420,29 @@
 
 <div class="page" id="page">
   <div class="abacus" id="abacus">
-    <div class="panel-wrap">
-      <div class="panel" id="panel-main">
-        <div class="section" id="section-main"></div>
-        <div class="labels" id="labels-main"></div>
+    <div class="abacus-inner">
+      <div class="panel-wrap">
+        <div class="panel" id="panel-main">
+          <div class="section" id="section-main"></div>
+          <div class="labels" id="labels-main"></div>
+        </div>
+        <div class="digits" id="digits-main"></div>
+        <div class="annotation-area" id="annotation-area" role="group" aria-label="Number annotation">
+          <input class="annotation-input" id="annotation-input" inputmode="numeric" autocomplete="off"
+                 aria-label="Type digits to annotate, arrow keys to reposition"
+                 tabindex="0">
+          <div class="annotation-cells" id="annotation-cells" aria-live="polite" aria-atomic="true"></div>
+        </div>
       </div>
-      <div class="digits" id="digits-main"></div>
-    </div>
-    <div class="divider" id="divider"></div>
-    <div class="panel-wrap">
-      <div class="panel" id="panel-memory">
-        <div class="section" id="section-memory"></div>
-        <div class="labels" id="labels-memory"></div>
+      <div class="divider" id="divider"></div>
+      <div class="panel-wrap" id="panel-wrap-memory">
+        <div class="panel" id="panel-memory">
+          <div class="section" id="section-memory"></div>
+          <div class="labels" id="labels-memory"></div>
+        </div>
+        <div class="digits" id="digits-memory"></div>
+        <button class="annotation-toggle" id="annotation-toggle" aria-label="Toggle number annotation">...123</button>
       </div>
-      <div class="digits" id="digits-memory"></div>
     </div>
   </div>
 
@@ -706,7 +786,7 @@
     panelMemory.classList.toggle('labels-top', settings.labelsTop)
 
     document.getElementById('divider').classList.toggle('hidden', !settings.split)
-    panelMemory.classList.toggle('hidden', !settings.split)
+    document.getElementById('panel-wrap-memory').classList.toggle('hidden', !settings.split)
     // style.display = '' restores the CSS display:contents rule from the stylesheet
     document.getElementById('setting-memory-cols').style.display = settings.split ? '' : 'none'
 
@@ -723,8 +803,24 @@
       setupKeyboardNav(sectionMemory)
     }
 
+    // Annotation: only visible when split is on
+    document.getElementById('annotation-toggle').style.display = settings.split ? '' : 'none'
+    if (!settings.split) {
+      document.getElementById('annotation-area').classList.remove('visible')
+      document.getElementById('annotation-toggle').classList.remove('active')
+    }
+
     fitToViewport()
   }
+
+  // ── Annotation ──────────────────────────────────────────
+  const annotationToggle = document.getElementById('annotation-toggle')
+  const annotationArea = document.getElementById('annotation-area')
+
+  annotationToggle.addEventListener('click', () => {
+    const isVisible = annotationArea.classList.toggle('visible')
+    annotationToggle.classList.toggle('active', isVisible)
+  })
 
   // Initialise column selectors with defaults before wiring events
   populateSelect(document.getElementById('opt-main-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MAIN)

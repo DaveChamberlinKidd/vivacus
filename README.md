@@ -17,6 +17,7 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Responsive scaling to fit any viewport
 - Squash beads option for a flatter look with more gap between groups
 - Live digit display showing counted values per rod
+- Number annotation box for working with numbers alongside the abacus
 - Full keyboard accessibility with roving tabindex navigation
 - ARIA labels on beads, rods, and sections for screen reader support
 
