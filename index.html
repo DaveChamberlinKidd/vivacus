@@ -151,6 +151,23 @@
     --b3-light: #bb0000; --b3-mid: #990000; --b3-dark: #770000;
   }
 
+  /* Calm mode: muted teal/red/amber with light/mid/dark column shading */
+  .rod.calm-light {
+    --b1-light: #7ccfb8; --b1-mid: #4db89c; --b1-dark: #2e9a7e;
+    --b2-light: #f4a090; --b2-mid: #e07868; --b2-dark: #c06050;
+    --b3-light: #f8d8a0; --b3-mid: #e8b870; --b3-dark: #d09848;
+  }
+  .rod.calm-mid {
+    --b1-light: #48b094; --b1-mid: #2a9878; --b1-dark: #1a7a5e;
+    --b2-light: #e06050; --b2-mid: #c04038; --b2-dark: #a03028;
+    --b3-light: #e4b860; --b3-mid: #c49840; --b3-dark: #a47828;
+  }
+  .rod.calm-dark {
+    --b1-light: #2c8c6c; --b1-mid: #187658; --b1-dark: #105a42;
+    --b2-light: #c03828; --b2-mid: #a02418; --b2-dark: #801810;
+    --b3-light: #c89838; --b3-mid: #a47828; --b3-dark: #845c18;
+  }
+
   .bead::after {
     content: '';
     position: absolute;
@@ -258,7 +275,11 @@
   const MEMORY_RODS = 5
   const LABEL_NAMES = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
                         '10B', '100B', '1T', '10T', '100T', '1Q']
-  const SHADE_NAMES = ['primary-green', 'primary-blue', 'primary-red']
+  const SHADE_MODES = {
+    primary: ['primary-green', 'primary-blue', 'primary-red'],
+    calm:    ['calm-light', 'calm-mid', 'calm-dark'],
+  }
+  const COLOUR_MODE = 'primary'
   const COLOUR_BANDS = true
 
   const getBandClass = (beadIndex) => {
@@ -344,7 +365,7 @@
 
   const buildSection = (sectionEl, labelsEl, rodCount, prefix) => {
     for (let i = 0; i < rodCount; i++) {
-      const shade = SHADE_NAMES[(rodCount - 1 - i) % 3]
+      const shade = SHADE_MODES[COLOUR_MODE][(rodCount - 1 - i) % 3]
       sectionEl.appendChild(buildRod(`${prefix}${i}`, shade))
     }
     for (let i = 0; i < rodCount; i++) {
