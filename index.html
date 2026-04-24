@@ -144,7 +144,7 @@
   <div class="section" id="section-main"></div>
 </div>
 
-<div class="hint">Tap beads to slide them down &middot; Tap again to slide back up</div>
+<div class="hint">Tap a bead to move it and all below down &middot; Tap a counted bead to move it and all above back up</div>
 
 <script>
   const BEADS_PER_ROD = 10
@@ -177,7 +177,13 @@
       const bead = document.createElement('div')
       bead.className = 'bead'
       bead.addEventListener('click', () => {
-        input.checked = !input.checked
+        const inputs = [...rod.querySelectorAll('input')]
+        const idx = inputs.indexOf(input)
+        if (!input.checked) {
+          for (let j = idx; j < inputs.length; j++) inputs[j].checked = true
+        } else {
+          for (let j = 0; j <= idx; j++) inputs[j].checked = false
+        }
         updateRod(rod)
       })
       rod.appendChild(bead)
