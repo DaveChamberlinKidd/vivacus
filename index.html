@@ -243,6 +243,27 @@
     flex-direction: column;
   }
 
+  /* Digits position: move to top or bottom of panel regardless of labels direction.
+     Normal (column): DOM order is section, labels, digits — digits at bottom by default.
+     Reversed (column-reverse / labels-top): visual is digits, labels, section — digits at top by default.
+     So digits-top needs order:-1 in normal mode, and digits-bottom needs order:-1 in reversed mode. */
+  .panel:not(.labels-top) > .digits.digits-top {
+    order: -1;
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+
+  .panel.labels-top > .digits:not(.digits-top) {
+    order: -1;
+    padding-top: 6px;
+    padding-bottom: 0;
+  }
+
+  .panel.labels-top > .digits.digits-top {
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+
   .panel {
     display: flex;
     flex-direction: column;
@@ -421,12 +442,12 @@
 <div class="page" id="page">
   <div class="abacus" id="abacus">
     <div class="abacus-inner">
-      <div class="panel-wrap">
+      <div class="panel-wrap" id="panel-wrap-main">
         <div class="panel" id="panel-main">
           <div class="section" id="section-main"></div>
           <div class="labels" id="labels-main"></div>
+          <div class="digits" id="digits-main"></div>
         </div>
-        <div class="digits" id="digits-main"></div>
         <div class="annotation-area" id="annotation-area" role="group" aria-label="Number annotation">
           <input class="annotation-input" id="annotation-input" inputmode="numeric" autocomplete="off"
                  aria-label="Type digits to annotate, arrow keys to reposition"
@@ -439,8 +460,8 @@
         <div class="panel" id="panel-memory">
           <div class="section" id="section-memory"></div>
           <div class="labels" id="labels-memory"></div>
+          <div class="digits" id="digits-memory"></div>
         </div>
-        <div class="digits" id="digits-memory"></div>
         <button class="annotation-toggle" id="annotation-toggle" aria-label="Toggle number annotation">...123</button>
       </div>
     </div>
@@ -472,15 +493,22 @@
       </select>
     </label>
     <label class="setting">
+      <span class="setting-label">Show digits</span>
+      <input type="checkbox" id="opt-digits">
+    </label>
+    <label class="setting">
+      <span class="setting-label">Digits</span>
+      <select id="opt-digits-pos">
+        <option value="top" selected>Top</option>
+        <option value="bottom">Bottom</option>
+      </select>
+    </label>
+    <label class="setting">
       <span class="setting-label">Beads per rod</span>
       <select id="opt-beads">
         <option value="9">9</option>
         <option value="10" selected>10</option>
       </select>
-    </label>
-    <label class="setting">
-      <span class="setting-label">Show digits</span>
-      <input type="checkbox" id="opt-digits">
     </label>
     <label class="setting">
       <span class="setting-label">Squash beads</span>
@@ -556,6 +584,7 @@
     colourMode:  document.getElementById('opt-colour-mode').value,
     squash:      document.getElementById('opt-squash').checked,
     showDigits:  document.getElementById('opt-digits').checked,
+    digitsTop:   document.getElementById('opt-digits-pos').value === 'top',
   })
 
   const setRootVars = (settings) => {
@@ -790,8 +819,12 @@
     // style.display = '' restores the CSS display:contents rule from the stylesheet
     document.getElementById('setting-memory-cols').style.display = settings.split ? '' : 'none'
 
-    document.getElementById('digits-main').style.display = settings.showDigits ? '' : 'none'
-    document.getElementById('digits-memory').style.display = settings.showDigits ? '' : 'none'
+    const digitsMain = document.getElementById('digits-main')
+    const digitsMemory = document.getElementById('digits-memory')
+    digitsMain.style.display = settings.showDigits ? '' : 'none'
+    digitsMemory.style.display = settings.showDigits ? '' : 'none'
+    digitsMain.classList.toggle('digits-top', settings.digitsTop)
+    digitsMemory.classList.toggle('digits-top', settings.digitsTop)
 
     const sectionMain = document.getElementById('section-main')
     buildSection(sectionMain, document.getElementById('labels-main'), document.getElementById('digits-main'), settings.mainCols, 'a', settings)

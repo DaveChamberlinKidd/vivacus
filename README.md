@@ -34,6 +34,7 @@ Interactive controls below the abacus to customise without editing code:
 | Units | Top / Bottom |
 | Beads per rod | 9 / 10 |
 | Show digits | On / Off |
+| Digits | Top / Bottom |
 | Squash beads | On / Off |
 | Colour mode | Primary / Calm |
 
