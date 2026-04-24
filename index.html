@@ -154,6 +154,21 @@
     while (el.firstChild) el.removeChild(el.firstChild)
   }
 
+  const animateBeads = (beads, changeFn) => {
+    const oldTops = beads.map(b => b.getBoundingClientRect().top)
+    changeFn()
+    beads.forEach((b, i) => {
+      const delta = oldTops[i] - b.getBoundingClientRect().top
+      if (delta !== 0) {
+        b.style.transition = 'none'
+        b.style.transform = `translateY(${delta}px)`
+        b.offsetHeight // force reflow to separate initial transform from animation
+        b.style.transition = 'transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1)'
+        b.style.transform = ''
+      }
+    })
+  }
+
   const updateRod = (rod) => {
     const inputs = [...rod.querySelectorAll('input')]
     const beads = [...rod.querySelectorAll('.bead')]
@@ -178,13 +193,16 @@
       bead.className = 'bead'
       bead.addEventListener('click', () => {
         const inputs = [...rod.querySelectorAll('input')]
+        const beads = [...rod.querySelectorAll('.bead')]
         const idx = inputs.indexOf(input)
-        if (!input.checked) {
-          for (let j = idx; j < inputs.length; j++) inputs[j].checked = true
-        } else {
-          for (let j = 0; j <= idx; j++) inputs[j].checked = false
-        }
-        updateRod(rod)
+        animateBeads(beads, () => {
+          if (!input.checked) {
+            for (let j = idx; j < inputs.length; j++) inputs[j].checked = true
+          } else {
+            for (let j = 0; j <= idx; j++) inputs[j].checked = false
+          }
+          updateRod(rod)
+        })
       })
       rod.appendChild(bead)
     }
