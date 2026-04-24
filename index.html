@@ -71,10 +71,10 @@
     align-items: center;
     position: relative;
     width: 52px;
-    height: 600px;
+    height: var(--rod-height);
     justify-content: flex-start;
     padding: 6px 0;
-    gap: 2px;
+    gap: var(--bead-gap);
   }
 
   .rod::before {
@@ -96,8 +96,8 @@
   }
 
   .bead {
-    width: 44px;
-    height: 36px;
+    width: var(--bead-w);
+    height: var(--bead-h);
     border-radius: 50%;
     cursor: pointer;
     position: relative;
@@ -270,6 +270,11 @@
 <div class="hint">Tap beads to slide them down &middot; Tap again to slide back up &middot; &#8593; resets a full rod</div>
 
 <script>
+  const BEAD_WIDTH   = 44
+  const BEAD_HEIGHT  = 36
+  const BEAD_GAP     = 2
+  const ROD_PADDING  = 12   // vertical padding on .rod (6px top + 6px bottom)
+  const ROD_SPACING  = 1.6
   const BEADS_PER_ROD = 10
   const MAIN_RODS = 7
   const MEMORY_RODS = 5
@@ -375,6 +380,14 @@
       labelsEl.appendChild(label)
     }
   }
+
+  const beadStack = BEADS_PER_ROD * BEAD_HEIGHT + (BEADS_PER_ROD - 1) * BEAD_GAP + ROD_PADDING
+  const rodHeight = Math.round(beadStack * ROD_SPACING)
+  const r = document.documentElement.style
+  r.setProperty('--bead-w', `${BEAD_WIDTH}px`)
+  r.setProperty('--bead-h', `${BEAD_HEIGHT}px`)
+  r.setProperty('--bead-gap', `${BEAD_GAP}px`)
+  r.setProperty('--rod-height', `${rodHeight}px`)
 
   buildSection(document.getElementById('section-main'), document.getElementById('labels-main'), MAIN_RODS, 'a')
   buildSection(document.getElementById('section-memory'), document.getElementById('labels-memory'), MEMORY_RODS, 'b')

@@ -13,3 +13,4 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Column labels showing place values (1s, 10s, 100s, etc.)
 - Two colour modes: Primary (bold green/blue/red) and Calm (muted teal/red/amber)
 - Optional colour bands (3 shades per rod)
+- Configurable bead dimensions with proportional rod height
