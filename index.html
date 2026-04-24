@@ -32,12 +32,13 @@
 
   .page {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 28px;
+    gap: 20px;
     transform-origin: top center;
   }
 
-  /* Hide only abacus checkboxes, not settings ones */
+  /* Hide abacus checkboxes from both display and tab order */
   .abacus input[type="checkbox"] {
     position: absolute;
     opacity: 0;
@@ -62,6 +63,7 @@
 
   .section {
     display: flex;
+    flex-direction: row-reverse;
     gap: 6px;
   }
 
@@ -79,7 +81,7 @@
 
   .rod {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     align-items: center;
     position: relative;
     width: var(--rod-w, 52px);
@@ -123,11 +125,11 @@
       inset 0 -2px 4px rgba(0,0,0,0.2),
       inset 4px 0 8px rgba(255,255,255,0.1),
       inset -4px 0 8px rgba(0,0,0,0.1);
-    order: 0;
+    order: 2;
   }
 
   .bead.counted {
-    order: 2;
+    order: 0;
   }
 
   .bead:hover {
@@ -247,6 +249,7 @@
 
   .labels {
     display: flex;
+    flex-direction: row-reverse;
     gap: 6px;
     padding-top: 8px;
   }
@@ -267,30 +270,24 @@
 
   /* Settings panel */
   .settings {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 10px 12px;
-    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
     color: rgba(255,255,255,0.6);
     font-size: 0.75rem;
     letter-spacing: 0.02em;
   }
 
   .settings h2 {
-    grid-column: 1 / -1;
-    font-size: 0.7rem;
-    font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgba(255,255,255,0.35);
+    display: none;
   }
 
   .setting {
-    display: contents;
+    display: flex;
+    align-items: center;
+    gap: 6px;
     cursor: pointer;
-  }
-
-  .setting-label {
     white-space: nowrap;
   }
 
@@ -318,12 +315,10 @@
   }
 
   @media (max-width: 700px) {
-    .page { flex-direction: column; gap: 20px; }
     .abacus { padding: 14px 16px; }
     .divider { margin: -4px 10px; }
     .section { gap: 4px; }
     .labels { gap: 4px; }
-    .settings { gap: 8px 10px; }
   }
 </style>
 </head>
@@ -514,6 +509,7 @@
 
     const reset = document.createElement('button')
     reset.className = 'reset'
+    reset.setAttribute('tabindex', '-1')
     reset.setAttribute('aria-label', 'Reset rod')
     reset.addEventListener('click', () => {
       const beads = [...rod.querySelectorAll('.bead')]
@@ -532,13 +528,16 @@
       const input = document.createElement('input')
       input.type = 'checkbox'
       input.id = `${sectionId}-${rodIndex}-${i}`
+      input.setAttribute('tabindex', '-1')
       rod.appendChild(input)
 
       const bead = document.createElement('div')
       bead.className = `bead ${getBandClass(i, settings.beadsPerRod, settings.colourBands)}`
       bead.setAttribute('role', 'button')
-      bead.setAttribute('tabindex', '0')
+      bead.setAttribute('tabindex', '-1')
       bead.setAttribute('aria-label', `Bead ${i + 1} of ${settings.beadsPerRod}, uncounted`)
+      bead.dataset.rod = rodIndex
+      bead.dataset.bead = i
 
       const activateBead = () => {
         const inputs = [...rod.querySelectorAll('input')]
@@ -546,9 +545,11 @@
         const idx = inputs.indexOf(input)
         animateBeads(beads, () => {
           if (!input.checked) {
-            for (let j = idx; j < inputs.length; j++) inputs[j].checked = true
+            // Count this bead and all below (DOM 0 = visual bottom, so 0..idx)
+            for (let j = 0; j <= idx; j++) inputs[j].checked = true
           } else {
-            for (let j = 0; j <= idx; j++) inputs[j].checked = false
+            // Uncount this bead and all above (idx..end)
+            for (let j = idx; j < inputs.length; j++) inputs[j].checked = false
           }
           updateRod(rod)
         })
@@ -567,19 +568,73 @@
     return rod
   }
 
+  // Roving tabindex: arrow keys navigate within a section, Tab jumps between sections
+  const setupKeyboardNav = (sectionEl) => {
+    const getBeadGrid = () => {
+      const rods = [...sectionEl.querySelectorAll('.rod')]
+      return rods.map(rod => [...rod.querySelectorAll('.bead')])
+    }
+
+    const focusBead = (grid, rodIdx, beadIdx) => {
+      const rod = Math.max(0, Math.min(grid.length - 1, rodIdx))
+      const bead = Math.max(0, Math.min(grid[rod].length - 1, beadIdx))
+      const target = grid[rod][bead]
+      // Remove tabindex=0 from all beads in section, set on target
+      sectionEl.querySelectorAll('.bead').forEach(b => b.setAttribute('tabindex', '-1'))
+      target.setAttribute('tabindex', '0')
+      target.focus()
+    }
+
+    // The active bead (tabindex=0) is the section's tab stop.
+    // Set initial active bead: bottom bead (index 0) of first rod (1s column)
+    const grid = getBeadGrid()
+    if (grid.length && grid[0].length) {
+      grid[0][0].setAttribute('tabindex', '0')
+    }
+
+    sectionEl.addEventListener('keydown', (e) => {
+      const target = e.target
+      if (!target.classList.contains('bead')) return
+
+      // Tab/Shift+Tab: let the browser move to the next/previous tab stop naturally
+      if (e.key === 'Tab') return
+
+      const grid = getBeadGrid()
+      const rodIdx = parseInt(target.dataset.rod)
+      const beadIdx = parseInt(target.dataset.bead)
+      // DOM order is bottom-first (column-reverse), so Down = lower index, Up = higher index
+      // Left/Right reversed because section uses row-reverse (DOM 0 = rightmost visual)
+      const keyMap = {
+        ArrowDown: [rodIdx, beadIdx - 1],
+        ArrowUp: [rodIdx, beadIdx + 1],
+        ArrowLeft: [rodIdx + 1, beadIdx],
+        ArrowRight: [rodIdx - 1, beadIdx],
+        Home: [rodIdx, 0],
+        End: [rodIdx, grid[rodIdx] ? grid[rodIdx].length - 1 : 0],
+      }
+
+      const move = keyMap[e.key]
+      if (move) {
+        e.preventDefault()
+        focusBead(grid, move[0], move[1])
+      }
+    })
+  }
+
   const buildSection = (sectionEl, labelsEl, rodCount, sectionId, settings) => {
     const sectionName = sectionId === 'a' ? 'Main' : 'Memory'
     sectionEl.setAttribute('role', 'group')
     sectionEl.setAttribute('aria-label', `${sectionName} section, ${rodCount} rods`)
     const shades = SHADE_MODES[settings.colourMode]
+    // Generate rods right-to-left (1s first) so tab order starts at the units column
     for (let i = 0; i < rodCount; i++) {
-      const shade = shades[(rodCount - 1 - i) % 3]
+      const shade = shades[i % 3]
       sectionEl.appendChild(buildRod(sectionId, i, shade, settings))
     }
     for (let i = 0; i < rodCount; i++) {
       const label = document.createElement('div')
       label.className = 'label'
-      label.textContent = LABEL_NAMES[rodCount - 1 - i] || ''
+      label.textContent = LABEL_NAMES[i] || ''
       labelsEl.appendChild(label)
     }
   }
@@ -602,18 +657,14 @@
     // style.display = '' restores the CSS display:contents rule from the stylesheet
     document.getElementById('setting-memory-cols').style.display = settings.split ? '' : 'none'
 
-    buildSection(
-      document.getElementById('section-main'),
-      document.getElementById('labels-main'),
-      settings.mainCols, 'a', settings
-    )
+    const sectionMain = document.getElementById('section-main')
+    buildSection(sectionMain, document.getElementById('labels-main'), settings.mainCols, 'a', settings)
+    setupKeyboardNav(sectionMain)
 
     if (settings.split) {
-      buildSection(
-        document.getElementById('section-memory'),
-        document.getElementById('labels-memory'),
-        settings.memoryCols, 'b', settings
-      )
+      const sectionMemory = document.getElementById('section-memory')
+      buildSection(sectionMemory, document.getElementById('labels-memory'), settings.memoryCols, 'b', settings)
+      setupKeyboardNav(sectionMemory)
     }
 
     fitToViewport()

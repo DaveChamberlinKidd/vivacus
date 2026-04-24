@@ -15,6 +15,8 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Optional colour bands (3 shades per rod)
 - Configurable bead dimensions with proportional rod height
 - Responsive scaling to fit any viewport
+- Full keyboard accessibility with roving tabindex navigation
+- ARIA labels on beads, rods, and sections for screen reader support
 
 ## Settings
 
@@ -29,3 +31,15 @@ Interactive controls below the abacus to customise without editing code:
 | Units | Top / Bottom |
 | Beads per rod | 9 / 10 |
 | Colour mode | Primary / Calm |
+
+## Keyboard Navigation
+
+| Key | Action |
+|-----|--------|
+| Tab / Shift+Tab | Move between main section, memory section, and settings |
+| Arrow Up/Down | Move between beads on the current rod |
+| Arrow Left/Right | Move between rods |
+| Home/End | Jump to first/last bead on the current rod |
+| Enter/Space | Activate the focused bead |
+
+Tab order starts at the bottom bead of the 1s column — the most natural starting point for counting.
