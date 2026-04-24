@@ -372,6 +372,10 @@
       </select>
     </label>
     <label class="setting">
+      <span class="setting-label">Squash beads</span>
+      <input type="checkbox" id="opt-squash">
+    </label>
+    <label class="setting">
       <span class="setting-label">Colour mode</span>
       <select id="opt-colour-mode">
         <option value="primary" selected>Primary</option>
@@ -439,14 +443,17 @@
     memoryCols:   parseInt(document.getElementById('opt-memory-cols').value),
     labelsTop:   document.getElementById('opt-units-pos').value === 'top',
     colourMode:  document.getElementById('opt-colour-mode').value,
+    squash:      document.getElementById('opt-squash').checked,
   })
 
   const setRootVars = (settings) => {
-    const beadStack = settings.beadsPerRod * BEAD_HEIGHT + (settings.beadsPerRod - 1) * BEAD_GAP + ROD_PADDING
-    const rodHeight = Math.round(beadStack * ROD_SPACING)
+    const beadH = settings.squash ? Math.round(BEAD_HEIGHT * 0.7) : BEAD_HEIGHT
+    // Rod height always based on full bead size so squashing increases the gap between groups
+    const fullBeadStack = settings.beadsPerRod * BEAD_HEIGHT + (settings.beadsPerRod - 1) * BEAD_GAP + ROD_PADDING
+    const rodHeight = Math.round(fullBeadStack * ROD_SPACING)
     const r = document.documentElement.style
     r.setProperty('--bead-w', `${BEAD_WIDTH}px`)
-    r.setProperty('--bead-h', `${BEAD_HEIGHT}px`)
+    r.setProperty('--bead-h', `${beadH}px`)
     r.setProperty('--bead-gap', `${BEAD_GAP}px`)
     r.setProperty('--rod-height', `${rodHeight}px`)
     r.setProperty('--rod-w', `${BEAD_WIDTH + 8}px`)

@@ -15,6 +15,7 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Optional colour bands (3 shades per rod)
 - Configurable bead dimensions with proportional rod height
 - Responsive scaling to fit any viewport
+- Squash beads option for a flatter look with more gap between groups
 - Full keyboard accessibility with roving tabindex navigation
 - ARIA labels on beads, rods, and sections for screen reader support
 
@@ -30,6 +31,7 @@ Interactive controls below the abacus to customise without editing code:
 | Memory columns | 2-10 (visible when split is on) |
 | Units | Top / Bottom |
 | Beads per rod | 9 / 10 |
+| Squash beads | On / Off |
 | Colour mode | Primary / Calm |
 
 ## Keyboard Navigation
