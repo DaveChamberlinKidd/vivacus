@@ -127,6 +127,40 @@
     border-radius: 50%;
   }
 
+  .reset {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 18px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.06);
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.2s, opacity 0.2s;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .rod.all-checked .reset {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .reset:hover {
+    background: rgba(255,255,255,0.15);
+  }
+
+  .reset::after {
+    content: '↑';
+    display: block;
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
   .hint {
     position: fixed;
     bottom: 20px;
@@ -144,7 +178,7 @@
   <div class="section" id="section-main"></div>
 </div>
 
-<div class="hint">Tap a bead to move it and all below down &middot; Tap a counted bead to move it and all above back up</div>
+<div class="hint">Tap beads to slide them down &middot; Tap again to slide back up &middot; &#8593; resets a full rod</div>
 
 <script>
   const BEADS_PER_ROD = 10
@@ -173,11 +207,23 @@
     const inputs = [...rod.querySelectorAll('input')]
     const beads = [...rod.querySelectorAll('.bead')]
     beads.forEach((bead, i) => bead.classList.toggle('counted', inputs[i].checked))
+    rod.classList.toggle('all-checked', inputs.every(cb => cb.checked))
   }
 
   const buildRod = (rodIndex) => {
     const rod = document.createElement('div')
     rod.className = 'rod'
+
+    const reset = document.createElement('div')
+    reset.className = 'reset'
+    reset.addEventListener('click', () => {
+      const beads = [...rod.querySelectorAll('.bead')]
+      animateBeads(beads, () => {
+        rod.querySelectorAll('input').forEach(cb => cb.checked = false)
+        updateRod(rod)
+      })
+    })
+    rod.appendChild(reset)
 
     const spacer = document.createElement('div')
     spacer.className = 'spacer'
