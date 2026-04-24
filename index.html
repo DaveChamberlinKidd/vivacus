@@ -28,6 +28,13 @@
     text-transform: uppercase;
   }
 
+  .page {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  /* Hide only abacus checkboxes, not settings ones */
   .abacus input[type="checkbox"] {
     position: absolute;
     opacity: 0;
@@ -46,6 +53,8 @@
       inset 0 -2px 4px rgba(0,0,0,0.3);
     display: flex;
     align-items: stretch;
+    gap: 0;
+    position: relative;
   }
 
   .section {
@@ -105,14 +114,6 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     flex-shrink: 0;
-  .bead.b1 {
-    background: linear-gradient(180deg, var(--b1-light) 0%, var(--b1-mid) 40%, var(--b1-dark) 100%);
-  }
-  .bead.b2 {
-    background: linear-gradient(180deg, var(--b2-light) 0%, var(--b2-mid) 40%, var(--b2-dark) 100%);
-  }
-  .bead.b3 {
-    background: linear-gradient(180deg, var(--b3-light) 0%, var(--b3-mid) 40%, var(--b3-dark) 100%);
     box-shadow:
       0 3px 6px rgba(0,0,0,0.3),
       inset 0 2px 4px rgba(255,255,255,0.3),
@@ -134,7 +135,18 @@
     filter: brightness(0.95);
   }
 
-  /* Primary colours: green (1s), blue (10s), red (100s) cycling */
+  .bead.b1 {
+    background: linear-gradient(180deg, var(--b1-light) 0%, var(--b1-mid) 40%, var(--b1-dark) 100%);
+  }
+  .bead.b2 {
+    background: linear-gradient(180deg, var(--b2-light) 0%, var(--b2-mid) 40%, var(--b2-dark) 100%);
+  }
+  .bead.b3 {
+    background: linear-gradient(180deg, var(--b3-light) 0%, var(--b3-mid) 40%, var(--b3-dark) 100%);
+  }
+
+  /* Primary mode: bold green (1s), blue (10s), red (100s) cycling
+     b1 = lighter band, b2 = base, b3 = darker band for colour-band mode */
   .rod.primary-green {
     --b1-light: #44ee44; --b1-mid: #22cc22; --b1-dark: #11aa11;
     --b2-light: #00cc00; --b2-mid: #00aa00; --b2-dark: #008800;
@@ -180,34 +192,6 @@
     border-radius: 50%;
   }
 
-  .panel {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .panel.labels-top {
-    flex-direction: column-reverse;
-  }
-
-  .panel.labels-top .labels {
-    padding-top: 0;
-    padding-bottom: 8px;
-  }
-
-  .labels {
-    display: flex;
-    gap: 6px;
-    padding-top: 8px;
-  }
-
-  .label {
-    width: 52px;
-    text-align: center;
-    font-size: 0.6rem;
-    color: rgba(255,255,255,0.4);
-    letter-spacing: 0.03em;
-  }
-
   .reset {
     position: absolute;
     bottom: 0;
@@ -242,6 +226,34 @@
     line-height: 18px;
   }
 
+  .panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel.labels-top {
+    flex-direction: column-reverse;
+  }
+
+  .panel.labels-top .labels {
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+
+  .labels {
+    display: flex;
+    gap: 6px;
+    padding-top: 8px;
+  }
+
+  .label {
+    width: 52px;
+    text-align: center;
+    font-size: 0.6rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.03em;
+  }
+
   .hint {
     position: fixed;
     bottom: 20px;
@@ -249,55 +261,207 @@
     font-size: 0.8rem;
     text-align: center;
   }
+
+  /* Settings panel */
+  .settings {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px 12px;
+    align-items: center;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .settings h2 {
+    grid-column: 1 / -1;
+    font-size: 0.7rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
+  }
+
+  .setting {
+    display: contents;
+    cursor: pointer;
+  }
+
+  .setting-label {
+    white-space: nowrap;
+  }
+
+  .setting input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #c0392b;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .setting select {
+    background: rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .setting select:focus {
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  @media (max-width: 700px) {
+    .page { flex-direction: column; gap: 20px; }
+    .rod { width: 40px; }
+    .abacus { padding: 14px 16px; }
+    .divider { margin: -4px 10px; }
+    .section { gap: 4px; }
+    .labels { gap: 4px; }
+    .label { width: 40px; font-size: 0.5rem; }
+    .settings { gap: 8px 10px; }
+  }
 </style>
 </head>
 <body>
 
 <h1>Abacus</h1>
 
-<div class="abacus" id="abacus">
-  <div class="panel labels-top" id="panel-main">
-    <div class="section" id="section-main"></div>
-    <div class="labels" id="labels-main"></div>
+<div class="page">
+  <div class="abacus" id="abacus">
+    <div class="panel" id="panel-main">
+      <div class="section" id="section-main"></div>
+      <div class="labels" id="labels-main"></div>
+    </div>
+    <div class="divider" id="divider"></div>
+    <div class="panel" id="panel-memory">
+      <div class="section" id="section-memory"></div>
+      <div class="labels" id="labels-memory"></div>
+    </div>
   </div>
-  <div class="divider" id="divider"></div>
-  <div class="panel labels-top" id="panel-memory">
-    <div class="section" id="section-memory"></div>
-    <div class="labels" id="labels-memory"></div>
+
+  <div class="settings">
+    <h2>Settings</h2>
+    <label class="setting">
+      <span class="setting-label">Colour bands</span>
+      <input type="checkbox" id="opt-colour-bands">
+    </label>
+    <label class="setting">
+      <span class="setting-label">Split</span>
+      <input type="checkbox" id="opt-split" checked>
+    </label>
+    <label class="setting">
+      <span class="setting-label">Main columns</span>
+      <select id="opt-main-cols"></select>
+    </label>
+    <label class="setting" id="setting-memory-cols">
+      <span class="setting-label">Memory columns</span>
+      <select id="opt-memory-cols"></select>
+    </label>
+    <label class="setting">
+      <span class="setting-label">Units</span>
+      <select id="opt-units-pos">
+        <option value="top" selected>Top</option>
+        <option value="bottom">Bottom</option>
+      </select>
+    </label>
+    <label class="setting">
+      <span class="setting-label">Beads per rod</span>
+      <select id="opt-beads">
+        <option value="9">9</option>
+        <option value="10" selected>10</option>
+      </select>
+    </label>
+    <label class="setting">
+      <span class="setting-label">Colour mode</span>
+      <select id="opt-colour-mode">
+        <option value="primary" selected>Primary</option>
+        <option value="calm">Calm</option>
+      </select>
+    </label>
   </div>
 </div>
 
 <div class="hint">Tap beads to slide them down &middot; Tap again to slide back up &middot; &#8593; resets a full rod</div>
 
 <script>
-  const BEAD_WIDTH   = 44
-  const BEAD_HEIGHT  = 36
-  const BEAD_GAP     = 2
-  const ROD_PADDING  = 12   // vertical padding on .rod (6px top + 6px bottom)
-  const ROD_SPACING  = 1.6
-  const BEADS_PER_ROD = 10
-  const MAIN_RODS = 7
-  const MEMORY_RODS = 5
-  const LABEL_NAMES = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
-                        '10B', '100B', '1T', '10T', '100T', '1Q']
-  const SHADE_MODES = {
+  // ── Fixed dimensions ───────────────────────────────────
+  const BEAD_WIDTH       = 44
+  const BEAD_HEIGHT      = 36
+  const BEAD_GAP         = 2
+  const ROD_PADDING      = 12  // vertical padding on .rod (6px top + 6px bottom)
+  const ROD_SPACING      = 1.6
+  const MAX_COLS_PER_SIDE = 10
+  const MIN_COLS         = 2
+  const DEFAULT_MAIN     = 7
+  const DEFAULT_MEMORY   = 5
+  const LABEL_NAMES      = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
+                             '10B', '100B', '1T', '10T', '100T', '1Q', '10Q', '100Q', '1Qi', '10Qi']
+  const SHADE_MODES  = {
     primary: ['primary-green', 'primary-blue', 'primary-red'],
     calm:    ['calm-light', 'calm-mid', 'calm-dark'],
   }
-  const COLOUR_MODE = 'primary'
-  const COLOUR_BANDS = true
-
-  const getBandClass = (beadIndex) => {
-    if (!COLOUR_BANDS) return 'b2'
-    const bandTop = Math.floor(BEADS_PER_ROD / 3)
-    const bandMiddle = BEADS_PER_ROD - bandTop * 2
-    if (beadIndex < bandTop) return 'b1'
-    if (beadIndex < bandTop + bandMiddle) return 'b2'
-    return 'b3'
-  }
+  // ───────────────────────────────────────────────────────
 
   const clearChildren = (el) => {
     while (el.firstChild) el.removeChild(el.firstChild)
+  }
+
+  const populateSelect = (selectEl, min, max, selected) => {
+    clearChildren(selectEl)
+    for (let i = min; i <= max; i++) {
+      const opt = document.createElement('option')
+      opt.value = i
+      opt.textContent = i
+      if (i === selected) opt.selected = true
+      selectEl.appendChild(opt)
+    }
+  }
+
+  const updateColumnSelectors = () => {
+    const split = document.getElementById('opt-split').checked
+    const mainSel = document.getElementById('opt-main-cols')
+    const memorySel = document.getElementById('opt-memory-cols')
+    const mainVal = parseInt(mainSel.value) || DEFAULT_MAIN
+    const memoryVal = parseInt(memorySel.value) || DEFAULT_MEMORY
+
+    populateSelect(mainSel, MIN_COLS, MAX_COLS_PER_SIDE, Math.max(MIN_COLS, Math.min(MAX_COLS_PER_SIDE, mainVal)))
+    populateSelect(memorySel, MIN_COLS, MAX_COLS_PER_SIDE, Math.max(MIN_COLS, Math.min(MAX_COLS_PER_SIDE, memoryVal)))
+
+    // style.display = '' restores the CSS display:contents rule from the stylesheet
+    document.getElementById('setting-memory-cols').style.display = split ? '' : 'none'
+  }
+
+  const getSettings = () => ({
+    beadsPerRod: parseInt(document.getElementById('opt-beads').value),
+    colourBands: document.getElementById('opt-colour-bands').checked,
+    split:       document.getElementById('opt-split').checked,
+    mainCols:    parseInt(document.getElementById('opt-main-cols').value),
+    memoryCols:   parseInt(document.getElementById('opt-memory-cols').value),
+    labelsTop:   document.getElementById('opt-units-pos').value === 'top',
+    colourMode:  document.getElementById('opt-colour-mode').value,
+  })
+
+  const setRootVars = (beadsPerRod) => {
+    const beadStack = beadsPerRod * BEAD_HEIGHT + (beadsPerRod - 1) * BEAD_GAP + ROD_PADDING
+    const rodHeight = Math.round(beadStack * ROD_SPACING)
+    const r = document.documentElement.style
+    r.setProperty('--bead-w', `${BEAD_WIDTH}px`)
+    r.setProperty('--bead-h', `${BEAD_HEIGHT}px`)
+    r.setProperty('--bead-gap', `${BEAD_GAP}px`)
+    r.setProperty('--rod-height', `${rodHeight}px`)
+  }
+
+  const getBandClass = (beadIndex, beadsPerRod, colourBands) => {
+    if (!colourBands) return 'b2'
+    const bandTop = Math.floor(beadsPerRod / 3)
+    const bandMiddle = beadsPerRod - bandTop * 2
+    if (beadIndex < bandTop) return 'b1'
+    if (beadIndex < bandTop + bandMiddle) return 'b2'
+    return 'b3'
   }
 
   const animateBeads = (beads, changeFn) => {
@@ -322,7 +486,7 @@
     rod.classList.toggle('all-checked', inputs.every(cb => cb.checked))
   }
 
-  const buildRod = (rodIndex, shadeClass) => {
+  const buildRod = (sectionId, rodIndex, shadeClass, settings) => {
     const rod = document.createElement('div')
     rod.className = `rod ${shadeClass}`
 
@@ -341,14 +505,14 @@
     spacer.className = 'spacer'
     rod.appendChild(spacer)
 
-    for (let i = 0; i < BEADS_PER_ROD; i++) {
+    for (let i = 0; i < settings.beadsPerRod; i++) {
       const input = document.createElement('input')
       input.type = 'checkbox'
-      input.id = `r${rodIndex}-b${i}`
+      input.id = `${sectionId}-${rodIndex}-${i}`
       rod.appendChild(input)
 
       const bead = document.createElement('div')
-      bead.className = `bead ${getBandClass(i)}`
+      bead.className = `bead ${getBandClass(i, settings.beadsPerRod, settings.colourBands)}`
       bead.addEventListener('click', () => {
         const inputs = [...rod.querySelectorAll('input')]
         const beads = [...rod.querySelectorAll('.bead')]
@@ -368,10 +532,11 @@
     return rod
   }
 
-  const buildSection = (sectionEl, labelsEl, rodCount, prefix) => {
+  const buildSection = (sectionEl, labelsEl, rodCount, sectionId, settings) => {
+    const shades = SHADE_MODES[settings.colourMode]
     for (let i = 0; i < rodCount; i++) {
-      const shade = SHADE_MODES[COLOUR_MODE][(rodCount - 1 - i) % 3]
-      sectionEl.appendChild(buildRod(`${prefix}${i}`, shade))
+      const shade = shades[(rodCount - 1 - i) % 3]
+      sectionEl.appendChild(buildRod(sectionId, i, shade, settings))
     }
     for (let i = 0; i < rodCount; i++) {
       const label = document.createElement('div')
@@ -381,16 +546,48 @@
     }
   }
 
-  const beadStack = BEADS_PER_ROD * BEAD_HEIGHT + (BEADS_PER_ROD - 1) * BEAD_GAP + ROD_PADDING
-  const rodHeight = Math.round(beadStack * ROD_SPACING)
-  const r = document.documentElement.style
-  r.setProperty('--bead-w', `${BEAD_WIDTH}px`)
-  r.setProperty('--bead-h', `${BEAD_HEIGHT}px`)
-  r.setProperty('--bead-gap', `${BEAD_GAP}px`)
-  r.setProperty('--rod-height', `${rodHeight}px`)
+  const rebuild = () => {
+    updateColumnSelectors()
+    const settings = getSettings()
+    setRootVars(settings.beadsPerRod)
 
-  buildSection(document.getElementById('section-main'), document.getElementById('labels-main'), MAIN_RODS, 'a')
-  buildSection(document.getElementById('section-memory'), document.getElementById('labels-memory'), MEMORY_RODS, 'b')
+    const ids = ['section-main', 'labels-main', 'section-memory', 'labels-memory']
+    ids.forEach(id => clearChildren(document.getElementById(id)))
+
+    const panelMain = document.getElementById('panel-main')
+    const panelMemory = document.getElementById('panel-memory')
+    panelMain.classList.toggle('labels-top', settings.labelsTop)
+    panelMemory.classList.toggle('labels-top', settings.labelsTop)
+
+    document.getElementById('divider').classList.toggle('hidden', !settings.split)
+    panelMemory.classList.toggle('hidden', !settings.split)
+    // style.display = '' restores the CSS display:contents rule from the stylesheet
+    document.getElementById('setting-memory-cols').style.display = settings.split ? '' : 'none'
+
+    buildSection(
+      document.getElementById('section-main'),
+      document.getElementById('labels-main'),
+      settings.mainCols, 'a', settings
+    )
+
+    if (settings.split) {
+      buildSection(
+        document.getElementById('section-memory'),
+        document.getElementById('labels-memory'),
+        settings.memoryCols, 'b', settings
+      )
+    }
+  }
+
+  // Initialise column selectors with defaults before wiring events
+  populateSelect(document.getElementById('opt-main-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MAIN)
+  populateSelect(document.getElementById('opt-memory-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MEMORY)
+
+  document.querySelectorAll('.settings input, .settings select').forEach(el =>
+    el.addEventListener('change', rebuild)
+  )
+
+  rebuild()
 </script>
 </body>
 </html>
