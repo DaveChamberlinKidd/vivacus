@@ -9,3 +9,4 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Click a bead to move it and all beads below/above as a group
 - Smooth FLIP animation on bead movement
 - Reset button appears when all beads on a rod are counted
+- Split layout with main and memory sections

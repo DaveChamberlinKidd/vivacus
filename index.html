@@ -53,6 +53,18 @@
     gap: 6px;
   }
 
+  .divider {
+    width: 4px;
+    margin: -4px 14px;
+    background: linear-gradient(180deg, #a08060, #6B3A2A, #a08060);
+    border-radius: 2px;
+    box-shadow:
+      1px 0 3px rgba(0,0,0,0.3),
+      -1px 0 3px rgba(0,0,0,0.3);
+  }
+
+  .hidden { display: none; }
+
   .rod {
     display: flex;
     flex-direction: column;
@@ -176,13 +188,16 @@
 
 <div class="abacus" id="abacus">
   <div class="section" id="section-main"></div>
+  <div class="divider" id="divider"></div>
+  <div class="section" id="section-memory"></div>
 </div>
 
 <div class="hint">Tap beads to slide them down &middot; Tap again to slide back up &middot; &#8593; resets a full rod</div>
 
 <script>
   const BEADS_PER_ROD = 10
-  const ROD_COUNT = 7
+  const MAIN_RODS = 7
+  const MEMORY_RODS = 5
 
   const clearChildren = (el) => {
     while (el.firstChild) el.removeChild(el.firstChild)
@@ -256,10 +271,14 @@
     return rod
   }
 
-  const section = document.getElementById('section-main')
-  for (let i = 0; i < ROD_COUNT; i++) {
-    section.appendChild(buildRod(i))
+  const buildSection = (sectionEl, rodCount, prefix) => {
+    for (let i = 0; i < rodCount; i++) {
+      sectionEl.appendChild(buildRod(`${prefix}${i}`))
+    }
   }
+
+  buildSection(document.getElementById('section-main'), MAIN_RODS, 'a')
+  buildSection(document.getElementById('section-memory'), MEMORY_RODS, 'b')
 </script>
 </body>
 </html>
