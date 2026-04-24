@@ -105,7 +105,14 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     flex-shrink: 0;
+  .bead.b1 {
+    background: linear-gradient(180deg, var(--b1-light) 0%, var(--b1-mid) 40%, var(--b1-dark) 100%);
+  }
+  .bead.b2 {
     background: linear-gradient(180deg, var(--b2-light) 0%, var(--b2-mid) 40%, var(--b2-dark) 100%);
+  }
+  .bead.b3 {
+    background: linear-gradient(180deg, var(--b3-light) 0%, var(--b3-mid) 40%, var(--b3-dark) 100%);
     box-shadow:
       0 3px 6px rgba(0,0,0,0.3),
       inset 0 2px 4px rgba(255,255,255,0.3),
@@ -129,13 +136,19 @@
 
   /* Primary colours: green (1s), blue (10s), red (100s) cycling */
   .rod.primary-green {
+    --b1-light: #44ee44; --b1-mid: #22cc22; --b1-dark: #11aa11;
     --b2-light: #00cc00; --b2-mid: #00aa00; --b2-dark: #008800;
+    --b3-light: #009900; --b3-mid: #007700; --b3-dark: #005500;
   }
   .rod.primary-blue {
+    --b1-light: #44aaff; --b1-mid: #2288ee; --b1-dark: #1166cc;
     --b2-light: #0066ff; --b2-mid: #0050dd; --b2-dark: #003cbb;
+    --b3-light: #0044cc; --b3-mid: #003399; --b3-dark: #002277;
   }
   .rod.primary-red {
+    --b1-light: #ff4444; --b1-mid: #ee2222; --b1-dark: #cc1111;
     --b2-light: #ee0000; --b2-mid: #cc0000; --b2-dark: #aa0000;
+    --b3-light: #bb0000; --b3-mid: #990000; --b3-dark: #770000;
   }
 
   .bead::after {
@@ -246,6 +259,16 @@
   const LABEL_NAMES = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
                         '10B', '100B', '1T', '10T', '100T', '1Q']
   const SHADE_NAMES = ['primary-green', 'primary-blue', 'primary-red']
+  const COLOUR_BANDS = true
+
+  const getBandClass = (beadIndex) => {
+    if (!COLOUR_BANDS) return 'b2'
+    const bandTop = Math.floor(BEADS_PER_ROD / 3)
+    const bandMiddle = BEADS_PER_ROD - bandTop * 2
+    if (beadIndex < bandTop) return 'b1'
+    if (beadIndex < bandTop + bandMiddle) return 'b2'
+    return 'b3'
+  }
 
   const clearChildren = (el) => {
     while (el.firstChild) el.removeChild(el.firstChild)
@@ -299,7 +322,7 @@
       rod.appendChild(input)
 
       const bead = document.createElement('div')
-      bead.className = 'bead'
+      bead.className = `bead ${getBandClass(i)}`
       bead.addEventListener('click', () => {
         const inputs = [...rod.querySelectorAll('input')]
         const beads = [...rod.querySelectorAll('.bead')]
