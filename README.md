@@ -39,12 +39,16 @@ Interactive controls below the abacus to customise without editing code:
 
 ## Keyboard Navigation
 
-| Key | Action |
-|-----|--------|
-| Tab / Shift+Tab | Move between main section, memory section, and settings |
-| Arrow Up/Down | Move between beads on the current rod |
-| Arrow Left/Right | Move between rods |
-| Home/End | Jump to first/last bead on the current rod |
-| Enter/Space | Activate the focused bead |
+| Key | Context | Action |
+|-----|---------|--------|
+| Tab / Shift+Tab | Anywhere | Move between main section, memory section, annotation, and settings |
+| Arrow Up/Down | Abacus | Move between beads on the current rod |
+| Arrow Left/Right | Abacus | Move between rods |
+| Arrow Left/Right | Annotation | Reposition annotation to higher/lower column |
+| Home/End | Abacus | Jump to first/last bead on the current rod |
+| Enter/Space | Abacus | Activate the focused bead |
+| 0-9 | Annotation | Type a digit |
+| Backspace | Annotation | Remove last digit |
+| Delete | Annotation | Clear all digits |
 
 Tab order starts at the bottom bead of the 1s column — the most natural starting point for counting.

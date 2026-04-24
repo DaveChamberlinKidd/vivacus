@@ -837,6 +837,7 @@
       const digitIdx = annotationCol - col
       if (digitIdx >= 0 && digitIdx < annotationText.length) {
         cell.textContent = annotationText[digitIdx]
+        cell.setAttribute('aria-label', `${annotationText[digitIdx]} in ${LABEL_NAMES[col] || 'column ' + col}`)
       }
       annotationCells.appendChild(cell)
     }
@@ -867,6 +868,18 @@
       e.preventDefault()
       annotationText = ''
       renderAnnotation()
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      const newCol = Math.min(getMainCols() - 1, annotationCol + 1)
+      annotationCol = newCol
+      renderAnnotation()
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      const newCol = annotationCol - 1
+      if (newCol >= 0 && annotationText.length <= newCol + 1) {
+        annotationCol = newCol
+        renderAnnotation()
+      }
     }
   })
 
