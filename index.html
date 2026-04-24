@@ -872,6 +872,7 @@
 
   // Click on annotation cell to set starting column, then focus input
   annotationArea.addEventListener('click', (e) => {
+    if (isDragging) return
     const cell = e.target.closest('.annotation-cell')
     if (cell && annotationText.length === 0) {
       const cells = [...annotationCells.querySelectorAll('.annotation-cell')]
@@ -883,6 +884,55 @@
     }
     annotationInput.focus()
   })
+
+  // Drag to reposition annotation horizontally
+  let isDragging = false
+  let dragStartX = 0
+  let dragStartCol = 0
+
+  const getCellWidth = () => {
+    const cellW = BEAD_WIDTH + 8
+    const gapW = 6
+    return cellW + gapW
+  }
+
+  const startDrag = (clientX) => {
+    isDragging = true
+    dragStartX = clientX
+    dragStartCol = annotationCol
+    annotationCells.style.transition = 'none'
+  }
+
+  const moveDrag = (clientX) => {
+    if (!isDragging) return
+    const dx = clientX - dragStartX
+    const colShift = Math.round(dx / getCellWidth())
+    // row-reverse: visual right = lower column index, visual left = higher column index
+    const newCol = Math.max(0, Math.min(getMainCols() - 1, dragStartCol - colShift))
+    if (annotationText.length > newCol + 1) return
+    annotationCol = newCol
+    renderAnnotation()
+  }
+
+  const endDrag = () => {
+    isDragging = false
+    annotationCells.style.transition = ''
+  }
+
+  annotationCells.addEventListener('mousedown', (e) => {
+    e.preventDefault()
+    startDrag(e.clientX)
+  })
+  document.addEventListener('mousemove', (e) => moveDrag(e.clientX))
+  document.addEventListener('mouseup', endDrag)
+
+  annotationCells.addEventListener('touchstart', (e) => {
+    startDrag(e.touches[0].clientX)
+  }, { passive: true })
+  document.addEventListener('touchmove', (e) => {
+    if (isDragging) moveDrag(e.touches[0].clientX)
+  }, { passive: true })
+  document.addEventListener('touchend', endDrag)
 
   // Initialise column selectors with defaults before wiring events
   populateSelect(document.getElementById('opt-main-cols'), MIN_COLS, MAX_COLS_PER_SIDE, DEFAULT_MAIN)
