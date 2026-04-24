@@ -803,12 +803,16 @@
       setupKeyboardNav(sectionMemory)
     }
 
-    // Annotation: only visible when split is on
+    // Annotation: only visible when split is on, state preserved across toggles
     document.getElementById('annotation-toggle').style.display = settings.split ? '' : 'none'
     if (!settings.split) {
-      document.getElementById('annotation-area').classList.remove('visible')
-      document.getElementById('annotation-toggle').classList.remove('active')
+      annotationArea.classList.remove('visible')
+      annotationToggle.classList.remove('active')
     }
+    if (annotationCol >= settings.mainCols) annotationCol = settings.mainCols - 1
+    const maxDigits = annotationCol + 1
+    if (annotationText.length > maxDigits) annotationText = annotationText.slice(0, maxDigits)
+    renderAnnotation()
 
     fitToViewport()
   }
@@ -816,10 +820,68 @@
   // ── Annotation ──────────────────────────────────────────
   const annotationToggle = document.getElementById('annotation-toggle')
   const annotationArea = document.getElementById('annotation-area')
+  const annotationCells = document.getElementById('annotation-cells')
+  const annotationInput = document.getElementById('annotation-input')
+
+  let annotationText = ''
+  let annotationCol = DEFAULT_MAIN - 1
+
+  const getMainCols = () => parseInt(document.getElementById('opt-main-cols').value)
+
+  const renderAnnotation = () => {
+    clearChildren(annotationCells)
+    const mainCols = getMainCols()
+    for (let col = 0; col < mainCols; col++) {
+      const cell = document.createElement('div')
+      cell.className = 'annotation-cell'
+      const digitIdx = annotationCol - col
+      if (digitIdx >= 0 && digitIdx < annotationText.length) {
+        cell.textContent = annotationText[digitIdx]
+      }
+      annotationCells.appendChild(cell)
+    }
+  }
+
+  const maxAnnotationDigits = () => annotationCol + 1
 
   annotationToggle.addEventListener('click', () => {
     const isVisible = annotationArea.classList.toggle('visible')
     annotationToggle.classList.toggle('active', isVisible)
+    if (isVisible) annotationInput.focus()
+  })
+
+  annotationInput.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') {
+      e.preventDefault()
+      if (annotationText.length < maxAnnotationDigits()) {
+        annotationText += e.key
+        renderAnnotation()
+      }
+    } else if (e.key === 'Backspace') {
+      e.preventDefault()
+      if (annotationText.length > 0) {
+        annotationText = annotationText.slice(0, -1)
+        renderAnnotation()
+      }
+    } else if (e.key === 'Delete') {
+      e.preventDefault()
+      annotationText = ''
+      renderAnnotation()
+    }
+  })
+
+  // Click on annotation cell to set starting column, then focus input
+  annotationArea.addEventListener('click', (e) => {
+    const cell = e.target.closest('.annotation-cell')
+    if (cell && annotationText.length === 0) {
+      const cells = [...annotationCells.querySelectorAll('.annotation-cell')]
+      const cellIdx = cells.indexOf(cell)
+      if (cellIdx >= 0) {
+        annotationCol = cellIdx
+        renderAnnotation()
+      }
+    }
+    annotationInput.focus()
   })
 
   // Initialise column selectors with defaults before wiring events
