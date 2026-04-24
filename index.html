@@ -32,9 +32,8 @@
 
   .page {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 28px;
     transform-origin: top center;
   }
 
@@ -268,24 +267,30 @@
 
   /* Settings panel */
   .settings {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 18px;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px 12px;
+    align-items: center;
     color: rgba(255,255,255,0.6);
     font-size: 0.75rem;
     letter-spacing: 0.02em;
   }
 
   .settings h2 {
-    display: none;
+    grid-column: 1 / -1;
+    font-size: 0.7rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.35);
   }
 
   .setting {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: contents;
     cursor: pointer;
+  }
+
+  .setting-label {
     white-space: nowrap;
   }
 
@@ -313,10 +318,12 @@
   }
 
   @media (max-width: 700px) {
+    .page { flex-direction: column; gap: 20px; }
     .abacus { padding: 14px 16px; }
     .divider { margin: -4px 10px; }
     .section { gap: 4px; }
     .labels { gap: 4px; }
+    .settings { gap: 8px 10px; }
   }
 </style>
 </head>

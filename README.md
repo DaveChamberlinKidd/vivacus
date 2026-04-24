@@ -14,10 +14,11 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Two colour modes: Primary (bold green/blue/red) and Calm (muted teal/red/amber)
 - Optional colour bands (3 shades per rod)
 - Configurable bead dimensions with proportional rod height
+- Responsive scaling to fit any viewport
 
 ## Settings
 
-Interactive controls to customise the abacus without editing code:
+Interactive controls below the abacus to customise without editing code:
 
 | Setting | Options |
 |---------|---------|
