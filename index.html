@@ -105,7 +105,7 @@
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     flex-shrink: 0;
-    background: linear-gradient(180deg, #ee0000 0%, #cc0000 40%, #aa0000 100%);
+    background: linear-gradient(180deg, var(--b2-light) 0%, var(--b2-mid) 40%, var(--b2-dark) 100%);
     box-shadow:
       0 3px 6px rgba(0,0,0,0.3),
       inset 0 2px 4px rgba(255,255,255,0.3),
@@ -125,6 +125,17 @@
 
   .bead:active {
     filter: brightness(0.95);
+  }
+
+  /* Primary colours: green (1s), blue (10s), red (100s) cycling */
+  .rod.primary-green {
+    --b2-light: #00cc00; --b2-mid: #00aa00; --b2-dark: #008800;
+  }
+  .rod.primary-blue {
+    --b2-light: #0066ff; --b2-mid: #0050dd; --b2-dark: #003cbb;
+  }
+  .rod.primary-red {
+    --b2-light: #ee0000; --b2-mid: #cc0000; --b2-dark: #aa0000;
   }
 
   .bead::after {
@@ -234,6 +245,7 @@
   const MEMORY_RODS = 5
   const LABEL_NAMES = ['1s', '10s', '100s', '1K', '10K', '100K', '1M', '10M', '100M', '1B',
                         '10B', '100B', '1T', '10T', '100T', '1Q']
+  const SHADE_NAMES = ['primary-green', 'primary-blue', 'primary-red']
 
   const clearChildren = (el) => {
     while (el.firstChild) el.removeChild(el.firstChild)
@@ -261,9 +273,9 @@
     rod.classList.toggle('all-checked', inputs.every(cb => cb.checked))
   }
 
-  const buildRod = (rodIndex) => {
+  const buildRod = (rodIndex, shadeClass) => {
     const rod = document.createElement('div')
-    rod.className = 'rod'
+    rod.className = `rod ${shadeClass}`
 
     const reset = document.createElement('div')
     reset.className = 'reset'
@@ -309,7 +321,8 @@
 
   const buildSection = (sectionEl, labelsEl, rodCount, prefix) => {
     for (let i = 0; i < rodCount; i++) {
-      sectionEl.appendChild(buildRod(`${prefix}${i}`))
+      const shade = SHADE_NAMES[(rodCount - 1 - i) % 3]
+      sectionEl.appendChild(buildRod(`${prefix}${i}`, shade))
     }
     for (let i = 0; i < rodCount; i++) {
       const label = document.createElement('div')

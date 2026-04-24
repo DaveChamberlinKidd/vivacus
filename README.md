@@ -11,3 +11,4 @@ A browser-based abacus built with HTML, CSS, and minimal JavaScript. No build st
 - Reset button appears when all beads on a rod are counted
 - Split layout with main and memory sections
 - Column labels showing place values (1s, 10s, 100s, etc.)
+- Primary colour shading: green (1s), blue (10s), red (100s) cycling across columns
