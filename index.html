@@ -300,11 +300,11 @@
 
   /* Annotation */
   .annotation-toggle {
-    background: rgba(255,255,255,0.08);
+    background: rgba(0,0,0,0.15);
     border: 1px solid rgba(255,255,255,0.12);
     border-radius: 3px;
-    color: rgba(255,255,255,0.4);
-    font-size: 0.55rem;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1.0rem;
     padding: 1px 5px;
     margin-top: 8px;
     cursor: pointer;
@@ -443,6 +443,7 @@
                  tabindex="0">
           <div class="annotation-cells" id="annotation-cells" aria-live="polite" aria-atomic="true"></div>
         </div>
+        <button class="annotation-toggle" id="annotation-toggle" aria-label="Toggle number annotation">...123</button>
       </div>
       <div class="divider" id="divider"></div>
       <div class="panel-wrap" id="panel-wrap-memory">
@@ -451,7 +452,6 @@
           <div class="labels" id="labels-memory"></div>
           <div class="digits" id="digits-memory"></div>
         </div>
-        <button class="annotation-toggle" id="annotation-toggle" aria-label="Toggle number annotation">...123</button>
       </div>
     </div>
   </div>
